@@ -215,7 +215,7 @@ public class RecommenderController : ControllerBase
     private User? CurrentUser()
     {
         var claim = User.Claims.FirstOrDefault(c => c.Type == UserIdClaim)?.Value;
-        return Guid.TryParse(claim, out var id) ? _userManager.GetUserById(id) : null;
+        return Guid.TryParse(claim, out var id) && id != Guid.Empty ? _userManager.GetUserById(id) : null; // empty for API keys
     }
 
     private IReadOnlyList<MediaBrowser.Model.Dto.BaseItemDto> ToDtos(IReadOnlyList<string> keys, LibrarySnapshot snap, User user)

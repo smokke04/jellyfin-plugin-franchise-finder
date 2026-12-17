@@ -70,8 +70,9 @@ public class SimilarItemsController : ControllerBase
         [FromQuery] string? fields)
     {
         var claim = User.Claims.FirstOrDefault(c => c.Type == UserIdClaim)?.Value;
-        var user = Guid.TryParse(claim, out var claimId) ? _userManager.GetUserById(claimId) : null;
-        user ??= userId is Guid u ? _userManager.GetUserById(u) : null; // API-key callers may pass userId
+        // API-key requests carry an empty user id, and GetUserById throws on Guid.Empty.
+        var user = Guid.TryParse(claim, out var claimId) && claimId != Guid.Empty ? _userManager.GetUserById(claimId) : null;
+        user ??= userId is Guid u && u != Guid.Empty ? _userManager.GetUserById(u) : null; // API-key callers may pass userId
         var key = LibraryIndex.KeyOf(_libraryManager.GetItemById(itemId));
         if (user is null || key is null)
         {

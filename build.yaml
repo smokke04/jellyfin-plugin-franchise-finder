@@ -1,7 +1,7 @@
 ---
 name: "Recommender"
 guid: "7374b55f-1b3f-4ce6-9161-ae73716f1a7b"
-version: "0.1.9.0"
+version: "0.1.10.0"
 targetAbi: "12.4.0.0"
 framework: "net10.0"
 overview: "Recommendations from titles already in your library"
@@ -13,4 +13,4 @@ owner: "smokke04"
 artifacts:
 - "Jellyfin.Plugin.Recommender.dll"
 changelog: >
-  "More like this" in every app: the server's similar-items answer (Android TV, Streamyfin, mobile) uses the recommender (franchise first). Red ✕ on Continue Watching cards (hide until watched again).
+  Fix: API-key requests to the similar-items and recommender endpoints returned 400 (empty user id).
