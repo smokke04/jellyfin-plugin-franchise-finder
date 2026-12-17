@@ -21,7 +21,13 @@
     // Our "More like this" replaces the built-in one.
     // Our franchise row replaces the built-in "Collections" section.
     style.textContent = '.itemDetailPage[data-recommender-active] #similarCollapsible,'
-        + ' .itemDetailPage[data-recommender-franchise] #collectionsCollapsible { display: none !important; }';
+        + ' .itemDetailPage[data-recommender-franchise] #collectionsCollapsible { display: none !important; }'
+        // Red ✕ on Continue Watching cards, shown with the hover overlay.
+        + ' .recommender-hide-continue { position: absolute; top: 0.45em; right: 0.45em; z-index: 3; width: 1.9em; height: 1.9em;'
+        + ' padding: 0; border: 0; border-radius: 50%; background: #d32f2f; color: #fff; cursor: pointer; display: flex;'
+        + ' align-items: center; justify-content: center; box-shadow: 0 1px 4px rgba(0,0,0,.5); }'
+        + ' .recommender-hide-continue:hover { background: #f44336; transform: scale(1.08); }'
+        + ' .recommender-hide-continue .material-icons { font-size: 1.25em; }';
     document.head.appendChild(style);
 
     function apiClient() {
@@ -144,6 +150,7 @@
             + '<a href="' + href + '" data-action="link" class="cardImageContainer coveredImage cardContent itemAction" aria-label="' + escapeHtml(o.first) + '" role="img"' + bg + '></a>'
             + extras
             + '<div class="cardOverlayContainer itemAction" data-action="link">'
+            + (o.hideButton ? '<button type="button" class="recommender-hide-continue" data-id="' + id + '" title="Remove from Continue Watching"><span class="material-icons close" aria-hidden="true"></span></button>' : '')
             + '<button is="paper-icon-button-light" class="cardOverlayButton cardOverlayButton-hover itemAction paper-icon-button-light cardOverlayFab-primary" data-action="resume" title="Play"><span class="material-icons cardOverlayButtonIcon cardOverlayButtonIcon-hover play_arrow" aria-hidden="true"></span></button>'
             + '<div class="cardOverlayButton-br flex">'
             + '<button is="emby-playstatebutton" type="button" data-action="none"' + btn + ' data-played="' + (ud.Played ? 'true' : 'false') + '" title="Mark played"><span class="material-icons cardOverlayButtonIcon cardOverlayButtonIcon-hover check playstatebutton-icon-' + (ud.Played ? 'played' : 'unplayed') + '" aria-hidden="true"></span></button>'
@@ -192,6 +199,7 @@
                 ? 'S' + (item.ParentIndexNumber || 0) + ':E' + (item.IndexNumber || 0) + (item.Name ? ' - ' + item.Name : '')
                 : (item.ProductionYear ? String(item.ProductionYear) : ''),
             progress: item.UserData && item.UserData.PlayedPercentage,
+            hideButton: true,
         });
     }
 
@@ -395,6 +403,32 @@
         });
         schedule();
     });
+    // The ✕ must not also open the card: handled in the capture phase, before jellyfin's own click handling.
+    document.addEventListener('click', function (e) {
+        var btn = e.target && e.target.closest && e.target.closest('.recommender-hide-continue');
+        var api = btn && apiClient();
+        if (!btn || !api) {
+            return;
+        }
+        e.preventDefault();
+        e.stopPropagation();
+        var card = btn.closest('.card');
+        api.ajax({ type: 'POST', url: api.getUrl('Recommender/Continue/' + btn.getAttribute('data-id') + '/Hide') }).then(function () {
+            delete cache[api.getCurrentUserId() + '|' + HOME_URL];
+            try {
+                localStorage.removeItem(homeStorageKey(api));
+            } catch (err) { /* storage unavailable */ }
+            if (card) {
+                var row = card.closest('[' + ROW_ATTR + ']');
+                card.remove();
+                if (row && !row.querySelector('.card')) {
+                    row.remove();
+                }
+            }
+        }, function (err) {
+            console.warn('Recommender: could not remove from Continue Watching', err);
+        });
+    }, true);
     document.addEventListener('pointerover', prefetchCard, { passive: true });
     document.addEventListener('focusin', prefetchCard);
     document.addEventListener('viewshow', schedule, true);

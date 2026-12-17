@@ -28,6 +28,7 @@ public sealed class ContinueWatchingService
     private readonly ILibraryManager _libraryManager;
     private readonly ITVSeriesManager _tvSeriesManager;
     private readonly IUserDataManager _userDataManager;
+    private readonly HiddenContinueStore _hidden;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="ContinueWatchingService"/> class.
@@ -35,8 +36,10 @@ public sealed class ContinueWatchingService
     /// <param name="libraryManager">The library manager.</param>
     /// <param name="tvSeriesManager">The TV series manager.</param>
     /// <param name="userDataManager">The user data manager.</param>
-    public ContinueWatchingService(ILibraryManager libraryManager, ITVSeriesManager tvSeriesManager, IUserDataManager userDataManager)
+    /// <param name="hidden">The per-user hidden entries.</param>
+    public ContinueWatchingService(ILibraryManager libraryManager, ITVSeriesManager tvSeriesManager, IUserDataManager userDataManager, HiddenContinueStore hidden)
     {
+        _hidden = hidden;
         _libraryManager = libraryManager;
         _tvSeriesManager = tvSeriesManager;
         _userDataManager = userDataManager;
@@ -87,10 +90,17 @@ public sealed class ContinueWatchingService
             entries.Add((item, last, false));
         }
 
+        var hidden = _hidden.Get(user.Id);
         var seenSeries = new HashSet<Guid>();
         var result = new List<BaseItem>();
-        foreach (var (item, _, _) in entries.OrderByDescending(e => e.Last).ThenByDescending(e => e.Resume))
+        foreach (var (item, last, _) in entries.OrderByDescending(e => e.Last).ThenByDescending(e => e.Resume))
         {
+            // Removed with the ✕: stays hidden until watched again after that.
+            if (hidden.TryGetValue(HideId(item), out var hiddenAt) && last <= hiddenAt)
+            {
+                continue;
+            }
+
             if (item is Episode e && !seenSeries.Add(e.SeriesId))
             {
                 continue; // one card per series; a partly watched episode wins over the next one
@@ -105,4 +115,11 @@ public sealed class ContinueWatchingService
 
         return result;
     }
+
+    /// <summary>
+    /// Gets the id an item is hidden under: its series for episodes, else itself.
+    /// </summary>
+    /// <param name="item">The item.</param>
+    /// <returns>The id.</returns>
+    public static Guid HideId(BaseItem item) => item is Episode e ? e.SeriesId : item?.Id ?? Guid.Empty;
 }

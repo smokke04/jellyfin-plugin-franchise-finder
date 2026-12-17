@@ -1,7 +1,7 @@
 ---
 name: "Recommender"
 guid: "7374b55f-1b3f-4ce6-9161-ae73716f1a7b"
-version: "0.1.7.0"
+version: "0.1.8.0"
 targetAbi: "12.4.0.0"
 framework: "net10.0"
 overview: "Recommendations from titles already in your library"
@@ -13,4 +13,4 @@ owner: "smokke04"
 artifacts:
 - "Jellyfin.Plugin.Recommender.dll"
 changelog: >
-  Cards use jellyfin-web's exact card markup: same hover overlay (play, played, favourite, more) and theme effects; focusable buttons in TV layout.
+  Red ✕ on Continue Watching cards: hides a film or series from the row until it is watched again (progress is kept).

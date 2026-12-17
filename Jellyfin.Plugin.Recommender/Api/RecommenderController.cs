@@ -34,6 +34,7 @@ public class RecommenderController : ControllerBase
     private readonly IUserManager _userManager;
     private readonly IDtoService _dtoService;
     private readonly ContinueWatchingService _continueWatching;
+    private readonly HiddenContinueStore _hidden;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="RecommenderController"/> class.
@@ -45,8 +46,10 @@ public class RecommenderController : ControllerBase
     /// <param name="userManager">The user manager.</param>
     /// <param name="dtoService">The DTO service.</param>
     /// <param name="continueWatching">The combined Continue Watching / Next Up service.</param>
-    public RecommenderController(CacheStore store, LibraryIndex index, WatchStateService watch, ILibraryManager libraryManager, IUserManager userManager, IDtoService dtoService, ContinueWatchingService continueWatching)
+    /// <param name="hidden">The per-user hidden Continue Watching entries.</param>
+    public RecommenderController(CacheStore store, LibraryIndex index, WatchStateService watch, ILibraryManager libraryManager, IUserManager userManager, IDtoService dtoService, ContinueWatchingService continueWatching, HiddenContinueStore hidden)
     {
+        _hidden = hidden;
         _continueWatching = continueWatching;
         _store = store;
         _index = index;
@@ -135,6 +138,28 @@ public class RecommenderController : ControllerBase
             })
             .Where(r => r.Items.Count > 0))
             .ToList();
+    }
+
+    /// <summary>
+    /// Removes a movie or series from the signed-in user's Continue Watching row until it is watched again.
+    /// Watch progress is not changed.
+    /// </summary>
+    /// <param name="itemId">The movie, episode or series id.</param>
+    /// <returns>No content.</returns>
+    [HttpPost("Continue/{itemId}/Hide")]
+    [Authorize]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public ActionResult HideFromContinue([FromRoute] Guid itemId)
+    {
+        var user = CurrentUser();
+        var item = _libraryManager.GetItemById(itemId);
+        if (user is null || item is null)
+        {
+            return user is null ? Forbid() : NotFound();
+        }
+
+        _hidden.Hide(user.Id, ContinueWatchingService.HideId(item));
+        return NoContent();
     }
 
     /// <summary>

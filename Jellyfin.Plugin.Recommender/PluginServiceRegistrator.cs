@@ -20,6 +20,7 @@ public class PluginServiceRegistrator : IPluginServiceRegistrator
         serviceCollection.AddSingleton<WikidataClient>();
         serviceCollection.AddSingleton<LibraryIndex>();
         serviceCollection.AddSingleton<WatchStateService>();
+        serviceCollection.AddSingleton<HiddenContinueStore>();
         serviceCollection.AddSingleton<ContinueWatchingService>();
     }
 }
