@@ -16,6 +16,9 @@ public static class DetailRowsBuilder
     /// <summary>At most this many titles from any one other franchise in "More like this".</summary>
     public const int MaxPerOtherFranchise = 2;
 
+    /// <summary>A franchise row with fewer titles than this is folded into the front of "More like this".</summary>
+    public const int MinFranchiseRow = 4;
+
     /// <summary>Candidates scoring below this are not similar enough to show.</summary>
     public const double MinSimilarScore = 0.35;
 
@@ -50,6 +53,12 @@ public static class DetailRowsBuilder
         franchiseOf.TryGetValue(key, out var franchise);
         var franchiseKeys = franchise is null ? [] : FranchiseRow(cache, franchise, me, inLibrary, watch);
         var similar = SimilarRow(cache, me, franchise, franchiseOf, inLibrary, watch, now);
+        if (franchiseKeys.Count is > 0 and < MinFranchiseRow)
+        {
+            // Two or three titles don't deserve a row of their own: they lead "More like this" instead.
+            return new DetailRows(franchise, [], franchiseKeys.Concat(similar).Take(MaxSimilar).ToList());
+        }
+
         return new DetailRows(franchise, franchiseKeys, similar);
     }
 
@@ -106,8 +115,11 @@ public static class DetailRowsBuilder
             ? cache.Titles[m.Key].CollectionId == c
             : m.Tier == FranchiseTier.Main;
 
-        // Next-up is computed with the viewed title included (watching Episode IV makes V next), then it is removed.
-        var own = NextUp(members.Where(InOwnGroup).Select(m => m.Key).ToList(), watch);
+        // On a member of the group, what comes next is the next entry after *this* one (Episode III → IV, V, VI, I, II).
+        // Otherwise (Rogue One → the saga) the user's own next-up: first unwatched after their most recent one.
+        var group = members.Where(InOwnGroup).Select(m => m.Key).ToList();
+        var at = group.IndexOf(me.Key);
+        IReadOnlyList<string> own = at >= 0 ? group.Skip(at + 1).Concat(group.Take(at)).ToList() : NextUp(group, watch);
         var ownSet = own.ToHashSet(StringComparer.Ordinal);
         var rest = members.Where(m => !ownSet.Contains(m.Key) && m.Tier != FranchiseTier.Extra);
         rest = franchise.IsBig

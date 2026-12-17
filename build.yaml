@@ -1,7 +1,7 @@
 ---
 name: "Recommender"
 guid: "7374b55f-1b3f-4ce6-9161-ae73716f1a7b"
-version: "0.1.1.0"
+version: "0.1.2.0"
 targetAbi: "12.4.0.0"
 framework: "net10.0"
 overview: "Recommendations from titles already in your library"
@@ -13,4 +13,4 @@ owner: "smokke04"
 artifacts:
 - "Jellyfin.Plugin.Recommender.dll"
 changelog: >
-  Fix: the injected script broke the jellyfin-web login page (it was also appended to JS chunks).
+  Rows appear instantly (prefetch on hover/focus and URL change, home rows shown from the last visit). On a franchise title the row starts with the next entry after it (Episode III → IV). Franchises with 3 or fewer other titles lead "More like this" instead of getting their own row.

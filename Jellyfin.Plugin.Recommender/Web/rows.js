@@ -1,6 +1,9 @@
 // Jellyfin Recommender: renders "More from <Franchise>" and "More like this" on item detail pages,
 // and the per-user home rows (next in your franchises, top picks, because you watched).
 // Injected into jellyfin-web's index.html through the File Transformation plugin.
+//
+// Rows should appear together with the page, so data is fetched before it is needed: when the URL changes,
+// when a card is hovered or focused, and for the home screen on load (shown from the last visit at once).
 (function () {
     'use strict';
     if (window.__jellyfinRecommender) {
@@ -9,12 +12,72 @@
     window.__jellyfinRecommender = true;
 
     var ROW_ATTR = 'data-recommender-row';
-    var pending = null;
+    var TTL = 60000;
+    var HOME_URL = 'Recommender/Home';
+    var cache = {}; // url -> { t, promise, data }
+    var frame = 0;
 
     var style = document.createElement('style');
     // Our "More like this" replaces the built-in one.
     style.textContent = '.itemDetailPage[data-recommender-active] #similarCollapsible { display: none !important; }';
     document.head.appendChild(style);
+
+    function apiClient() {
+        var api = window.ApiClient;
+        return api && api.getCurrentUserId && api.getCurrentUserId() ? api : null;
+    }
+
+    function rowsUrl(id) {
+        return 'Recommender/Items/' + id + '/Rows';
+    }
+
+    function homeStorageKey(api) {
+        return 'recommender-home-' + api.getCurrentUserId();
+    }
+
+    function imageUrl(api, item) {
+        var tag = item.ImageTags && item.ImageTags.Primary;
+        return tag ? api.getScaledImageUrl(item.Id, { type: 'Primary', maxWidth: 300, tag: tag }) : '';
+    }
+
+    function preloadImages(api, rows) {
+        (rows || []).forEach(function (row) {
+            row.Items.slice(0, 10).forEach(function (item) {
+                var url = imageUrl(api, item);
+                if (url) {
+                    new Image().src = url;
+                }
+            });
+        });
+    }
+
+    function load(url) {
+        var api = apiClient();
+        if (!api) {
+            return null;
+        }
+        var key = api.getCurrentUserId() + '|' + url; // never show one user's rows to another after a user switch
+        var entry = cache[key];
+        if (entry && Date.now() - entry.t < TTL) {
+            return entry;
+        }
+        entry = { t: Date.now(), data: null, promise: null };
+        entry.promise = api.getJSON(api.getUrl(url)).then(function (data) {
+            entry.data = data || [];
+            preloadImages(api, entry.data);
+            if (url === HOME_URL) {
+                try {
+                    localStorage.setItem(homeStorageKey(api), JSON.stringify(entry.data));
+                } catch (e) { /* storage unavailable */ }
+            }
+            return entry.data;
+        }, function (err) {
+            delete cache[key];
+            throw err;
+        });
+        cache[key] = entry;
+        return entry;
+    }
 
     function currentItemId() {
         var hash = window.location.hash || '';
@@ -22,6 +85,11 @@
             return null;
         }
         return new URLSearchParams(hash.split('?')[1] || '').get('id');
+    }
+
+    function isHome() {
+        var hash = window.location.hash || '';
+        return !hash || hash === '#/' || hash.indexOf('#/home') === 0;
     }
 
     function visibleDetailPage() {
@@ -43,8 +111,7 @@
     function cardHtml(api, item, index) {
         var serverId = item.ServerId || api.serverId();
         var href = '#/details?id=' + encodeURIComponent(item.Id) + '&serverId=' + encodeURIComponent(serverId);
-        var tag = item.ImageTags && item.ImageTags.Primary;
-        var img = tag ? api.getScaledImageUrl(item.Id, { type: 'Primary', maxWidth: 300, tag: tag }) : '';
+        var img = imageUrl(api, item);
         var played = item.UserData && item.UserData.Played;
         var year = item.ProductionYear ? String(item.ProductionYear) : '';
         return '<div class="card overflowPortraitCard card-hoverable card-withuserdata" data-index="' + index + '"'
@@ -75,88 +142,50 @@
             + '</div></div></div>';
     }
 
-    function clear(page) {
+    // ---- Detail pages ----
+
+    function clearDetail(page) {
         page.querySelectorAll('[' + ROW_ATTR + ']').forEach(function (e) { e.remove(); });
         page.removeAttribute('data-recommender-active');
     }
 
-    var HOME_TTL = 60000;
-
-    function renderHome() {
-        var hash = window.location.hash || '';
-        if (hash && hash !== '#/' && hash.indexOf('#/home') !== 0) {
+    function drawDetail(api, page, rows) {
+        clearDetail(page);
+        if (!rows || !rows.length) {
             return;
         }
-        var page = document.querySelector('#indexPage:not(.hide)');
-        var tab = page && page.querySelector('#homeTab');
-        var sections = tab && tab.querySelector('.sections');
-        var api = window.ApiClient;
-        if (!sections || !api) {
-            return;
+        var html = rows.map(function (row) { return rowHtml(api, row); }).join('');
+        var anchor = page.querySelector('#similarCollapsible');
+        if (anchor) {
+            anchor.insertAdjacentHTML('beforebegin', html);
+        } else {
+            (page.querySelector('.detailPageContent') || page).insertAdjacentHTML('beforeend', html);
         }
-        var box = tab.querySelector('[data-recommender-home]');
-        if (box && Date.now() - Number(box.getAttribute('data-loaded') || 0) < HOME_TTL) {
-            return;
+        if (rows.some(function (r) { return r.Kind === 'similar'; })) {
+            page.setAttribute('data-recommender-active', '');
         }
-        if (!box) {
-            box = document.createElement('div');
-            box.setAttribute('data-recommender-home', '');
-            sections.parentNode.insertBefore(box, sections);
-        }
-        box.setAttribute('data-loaded', String(Date.now()));
-        api.getJSON(api.getUrl('Recommender/Home')).then(function (rows) {
-            box.innerHTML = (rows || []).map(function (row) {
-                var hide = row.Kind === 'nextup'
-                    ? ' <button type="button" is="paper-icon-button-light" class="recommender-hide-nextup" title="Hide this row" style="font-size:0.6em;vertical-align:middle;opacity:0.6">✕</button>'
-                    : '';
-                return rowHtml(api, row, 'section0 homeSection', hide);
-            }).join('');
-            var btn = box.querySelector('.recommender-hide-nextup');
-            if (btn) {
-                btn.addEventListener('click', function () {
-                    api.ajax({ type: 'POST', url: api.getUrl('Recommender/Settings'), data: JSON.stringify({ NextUp: false }), contentType: 'application/json' })
-                        .then(function () { var r = box.querySelector('[' + ROW_ATTR + '="nextup"]'); if (r) { r.remove(); } });
-                });
-            }
-        }, function (err) {
-            box.removeAttribute('data-loaded');
-            console.warn('Recommender: could not load home rows', err);
-        });
-    }
-
-    function render() {
-        renderHome();
-        renderDetail();
     }
 
     function renderDetail() {
         var id = currentItemId();
-        var page = visibleDetailPage();
-        var api = window.ApiClient;
-        if (!id || !page || !api || page.getAttribute('data-recommender-for') === id) {
+        var page = id && visibleDetailPage();
+        var api = apiClient();
+        if (!page || !api || page.getAttribute('data-recommender-for') === id) {
+            return;
+        }
+        var entry = load(rowsUrl(id));
+        if (!entry) {
             return;
         }
         page.setAttribute('data-recommender-for', id);
-        clear(page);
-
-        api.getJSON(api.getUrl('Recommender/Items/' + id + '/Rows')).then(function (rows) {
-            if (currentItemId() !== id || page.getAttribute('data-recommender-for') !== id) {
-                return; // navigated away meanwhile
-            }
-            clear(page);
-            if (!rows || !rows.length) {
-                return;
-            }
-            var anchor = page.querySelector('#similarCollapsible');
-            var html = rows.map(function (row) { return rowHtml(api, row); }).join('');
-            if (anchor) {
-                anchor.insertAdjacentHTML('beforebegin', html);
-            } else {
-                var content = page.querySelector('.detailPageContent') || page;
-                content.insertAdjacentHTML('beforeend', html);
-            }
-            if (rows.some(function (r) { return r.Kind === 'similar'; })) {
-                page.setAttribute('data-recommender-active', '');
+        if (entry.data) {
+            drawDetail(api, page, entry.data); // prefetched: drawn in the same frame as the page
+            return;
+        }
+        clearDetail(page);
+        entry.promise.then(function (rows) {
+            if (currentItemId() === id && page.getAttribute('data-recommender-for') === id) {
+                drawDetail(api, page, rows);
             }
         }, function (err) {
             page.removeAttribute('data-recommender-for');
@@ -164,24 +193,123 @@
         });
     }
 
-    function schedule() {
-        if (pending) {
+    // ---- Home ----
+
+    function drawHome(api, box, rows) {
+        var json = JSON.stringify(rows || []);
+        if (box.getAttribute('data-json') === json) {
             return;
         }
-        pending = setTimeout(function () {
-            pending = null;
-            render();
-        }, 150);
+        box.setAttribute('data-json', json);
+        box.innerHTML = (rows || []).map(function (row) {
+            var hide = row.Kind === 'nextup'
+                ? ' <button type="button" is="paper-icon-button-light" class="recommender-hide-nextup" title="Hide this row" style="font-size:0.6em;vertical-align:middle;opacity:0.6">✕</button>'
+                : '';
+            return rowHtml(api, row, 'section0 homeSection', hide);
+        }).join('');
+        var btn = box.querySelector('.recommender-hide-nextup');
+        if (btn) {
+            btn.addEventListener('click', function () {
+                api.ajax({ type: 'POST', url: api.getUrl('Recommender/Settings'), data: JSON.stringify({ NextUp: false }), contentType: 'application/json' })
+                    .then(function () {
+                        var r = box.querySelector('[' + ROW_ATTR + '="nextup"]');
+                        if (r) {
+                            r.remove();
+                        }
+                        delete cache[api.getCurrentUserId() + '|' + HOME_URL];
+                    });
+            });
+        }
+    }
+
+    function renderHome() {
+        if (!isHome()) {
+            return;
+        }
+        var page = document.querySelector('#indexPage:not(.hide)');
+        var tab = page && page.querySelector('#homeTab');
+        var sections = tab && tab.querySelector('.sections');
+        var api = apiClient();
+        if (!sections || !api) {
+            return;
+        }
+        var box = tab.querySelector('[data-recommender-home]');
+        if (!box) {
+            box = document.createElement('div');
+            box.setAttribute('data-recommender-home', '');
+            sections.parentNode.insertBefore(box, sections);
+        }
+        var entry = load(HOME_URL);
+        if (!entry || box.getAttribute('data-shown') === String(entry.t)) {
+            return;
+        }
+        box.setAttribute('data-shown', String(entry.t));
+        if (entry.data) {
+            drawHome(api, box, entry.data);
+            return;
+        }
+        if (!box.childElementCount) {
+            // First paint from the last visit, so the rows are there at once; replaced when fresh data arrives.
+            try {
+                var last = localStorage.getItem(homeStorageKey(api));
+                if (last) {
+                    drawHome(api, box, JSON.parse(last));
+                }
+            } catch (e) { /* storage unavailable or bad data */ }
+        }
+        entry.promise.then(function (rows) {
+            if (box.isConnected) {
+                drawHome(api, box, rows);
+            }
+        }, function (err) {
+            box.removeAttribute('data-shown');
+            console.warn('Recommender: could not load home rows', err);
+        });
+    }
+
+    // ---- Triggers ----
+
+    function render() {
+        frame = 0;
+        renderHome();
+        renderDetail();
+    }
+
+    function schedule() {
+        if (!frame) {
+            frame = window.requestAnimationFrame(render);
+        }
+    }
+
+    function prefetchFromUrl() {
+        var id = currentItemId();
+        if (id) {
+            load(rowsUrl(id));
+        } else if (isHome()) {
+            load(HOME_URL);
+        }
+    }
+
+    // Hovering or focusing a card (mouse, or TV remote) fetches its rows before it is opened.
+    function prefetchCard(e) {
+        var card = e.target && e.target.closest && e.target.closest('[data-id][data-type]');
+        var type = card && card.getAttribute('data-type');
+        if (type === 'Movie' || type === 'Series' || type === 'Season' || type === 'Episode') {
+            load(rowsUrl(card.getAttribute('data-id')));
+        }
     }
 
     window.addEventListener('hashchange', function () {
-        document.querySelectorAll('[data-recommender-home]').forEach(function (b) { b.setAttribute('data-loaded', '0'); });
+        prefetchFromUrl();
         document.querySelectorAll('.itemDetailPage[data-recommender-for]').forEach(function (p) {
             p.removeAttribute('data-recommender-for');
         });
         schedule();
     });
+    document.addEventListener('pointerover', prefetchCard, { passive: true });
+    document.addEventListener('focusin', prefetchCard);
     document.addEventListener('viewshow', schedule, true);
     new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+    prefetchFromUrl();
     schedule();
 })();

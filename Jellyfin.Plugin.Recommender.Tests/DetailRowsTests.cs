@@ -40,6 +40,23 @@ public class DetailRowsTests
     }
 
     [Fact]
+    public void RevengeOfTheSith_NextInLineIsANewHope_EvenIfEmpireWasWatched()
+    {
+        var r = Rows("movie:1895", k => k == "movie:1891" ? new WatchState(true, false, Now.AddDays(-1)) : WatchState.None);
+        Assert.Equal(["movie:11", "movie:1891", "movie:1892", "movie:1893", "movie:1894"], r.FranchiseKeys.Take(5));
+    }
+
+    [Fact]
+    public void SmallFranchise_LeadsMoreLikeThis_InsteadOfOwnRow()
+    {
+        var r = Rows("movie:155"); // The Dark Knight: Batman Begins, The Dark Knight Rises, The Batman
+        Assert.Empty(r.FranchiseKeys);
+        var batman = Library.Franchises.Single(f => f.Members.Any(m => m.Key == "movie:155")).Members.Select(m => m.Key).Where(k => k != "movie:155").ToHashSet();
+        Assert.True(batman.Count is > 0 and < DetailRowsBuilder.MinFranchiseRow);
+        Assert.Equal(batman, r.SimilarKeys.Take(batman.Count).ToHashSet());
+    }
+
+    [Fact]
     public void NextUp_MovesFirstUnwatchedAfterLatestWatched()
     {
         var w = new Dictionary<string, WatchState> { ["b"] = new(true, false, Now) };
@@ -63,7 +80,8 @@ public class DetailRowsTests
             var r = Rows(key);
             Assert.NotEmpty(r.SimilarKeys);
             Assert.Empty(r.SimilarKeys.Intersect(r.FranchiseKeys));
-            var counts = r.SimilarKeys
+            var own = r.Franchise?.Members.Select(m => m.Key).ToHashSet() ?? [];
+            var counts = r.SimilarKeys.Where(k => !own.Contains(k))
                 .Select(k => Library.Franchises.FirstOrDefault(f => f.Members.Any(m => m.Key == k))?.Id)
                 .OfType<string>().GroupBy(x => x).Select(g => g.Count());
             Assert.All(counts, n => Assert.True(n <= DetailRowsBuilder.MaxPerOtherFranchise));
