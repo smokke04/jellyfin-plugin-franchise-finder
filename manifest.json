@@ -9,6 +9,14 @@
     "imageUrl": "",
     "versions": [
       {
+        "version": "0.1.2.0",
+        "changelog": "Rows appear instantly (prefetch on hover/focus and URL change, home rows shown from the last visit). On a franchise title the row starts with the next entry after it (Episode III \u2192 IV). Franchises with 3 or fewer other titles lead \"More like this\" instead of getting their own row.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://github.com/smokke04/jellyfin-plugin-recommender/releases/download/v0.1.2/recommender_0.1.2.0.zip",
+        "checksum": "36744eccf4ed5ad8412277c4b9afdfb5",
+        "timestamp": "2026-12-17T14:14:27Z"
+      },
+      {
         "version": "0.1.1.0",
         "changelog": "Fix: the injected script broke the jellyfin-web login page (it was also appended to JS chunks).",
         "targetAbi": "12.4.0.0",
