@@ -80,12 +80,12 @@ public class RecommenderController : ControllerBase
         var result = new List<RecommendationRow>();
         if (rows.Franchise is not null && rows.FranchiseKeys.Count > 0)
         {
-            result.Add(new RecommendationRow { Kind = "franchise", Title = "More from " + rows.Franchise.Name, Items = ToDtos(rows.FranchiseKeys, snap, user) });
+            result.Add(new RecommendationRow { Kind = "franchise", Title = "More from " + rows.Franchise.Name, CoversFranchise = true, Items = ToDtos(rows.FranchiseKeys, snap, user) });
         }
 
         if (rows.SimilarKeys.Count > 0)
         {
-            result.Add(new RecommendationRow { Kind = "similar", Title = "More like this", Items = ToDtos(rows.SimilarKeys, snap, user) });
+            result.Add(new RecommendationRow { Kind = "similar", Title = "More like this", CoversFranchise = rows.Franchise is not null && rows.FranchiseKeys.Count == 0, Items = ToDtos(rows.SimilarKeys, snap, user) });
         }
 
         return result.Where(r => r.Items.Count > 0).ToList();

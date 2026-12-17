@@ -19,7 +19,9 @@
 
     var style = document.createElement('style');
     // Our "More like this" replaces the built-in one.
-    style.textContent = '.itemDetailPage[data-recommender-active] #similarCollapsible { display: none !important; }';
+    // Our franchise row replaces the built-in "Collections" section.
+    style.textContent = '.itemDetailPage[data-recommender-active] #similarCollapsible,'
+        + ' .itemDetailPage[data-recommender-franchise] #collectionsCollapsible { display: none !important; }';
     document.head.appendChild(style);
 
     function apiClient() {
@@ -147,6 +149,7 @@
     function clearDetail(page) {
         page.querySelectorAll('[' + ROW_ATTR + ']').forEach(function (e) { e.remove(); });
         page.removeAttribute('data-recommender-active');
+        page.removeAttribute('data-recommender-franchise');
     }
 
     function drawDetail(api, page, rows) {
@@ -163,6 +166,9 @@
         }
         if (rows.some(function (r) { return r.Kind === 'similar'; })) {
             page.setAttribute('data-recommender-active', '');
+        }
+        if (rows.some(function (r) { return r.CoversFranchise; })) {
+            page.setAttribute('data-recommender-franchise', '');
         }
     }
 
