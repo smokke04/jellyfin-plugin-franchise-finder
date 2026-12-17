@@ -1,0 +1,16 @@
+---
+name: "Recommender"
+guid: "7374b55f-1b3f-4ce6-9161-ae73716f1a7b"
+version: "0.1.0.0"
+targetAbi: "12.4.0.0"
+framework: "net10.0"
+overview: "Recommendations from titles already in your library"
+description: >
+  Franchise-aware "More from" and "More like this" rows on detail pages, per-user home rows,
+  and a nightly per-user recommendations playlist. Library-only: never suggests titles you don't have.
+category: "General"
+owner: "smokke04"
+artifacts:
+- "Jellyfin.Plugin.Recommender.dll"
+changelog: >
+  Initial skeleton.

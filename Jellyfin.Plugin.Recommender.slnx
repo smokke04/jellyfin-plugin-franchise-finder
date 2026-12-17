@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Jellyfin.Plugin.Recommender/Jellyfin.Plugin.Recommender.csproj" />
+  <Project Path="Jellyfin.Plugin.Recommender.Tests/Jellyfin.Plugin.Recommender.Tests.csproj" />
+</Solution>
