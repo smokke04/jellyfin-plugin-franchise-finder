@@ -208,24 +208,40 @@
         }
         box.setAttribute('data-json', json);
         box.innerHTML = (rows || []).map(function (row) {
-            var hide = row.Kind === 'nextup'
-                ? ' <button type="button" is="paper-icon-button-light" class="recommender-hide-nextup" title="Hide this row" style="font-size:0.6em;vertical-align:middle;opacity:0.6">✕</button>'
-                : '';
-            return rowHtml(api, row, 'section0 homeSection', hide);
+            return rowHtml(api, row, 'section0 homeSection');
         }).join('');
-        var btn = box.querySelector('.recommender-hide-nextup');
-        if (btn) {
-            btn.addEventListener('click', function () {
-                api.ajax({ type: 'POST', url: api.getUrl('Recommender/Settings'), data: JSON.stringify({ NextUp: false }), contentType: 'application/json' })
-                    .then(function () {
-                        var r = box.querySelector('[' + ROW_ATTR + '="nextup"]');
-                        if (r) {
-                            r.remove();
-                        }
-                        delete cache[api.getCurrentUserId() + '|' + HOME_URL];
-                    });
-            });
+    }
+
+    // ---- Settings → Home: the personal "Next in your franchises" switch ----
+
+    function renderSettings() {
+        if ((window.location.hash || '').indexOf('#/mypreferenceshome') !== 0) {
+            return;
         }
+        var container = document.querySelector('#homeScreenPreferencesPage:not(.hide) .homeScreenSettingsContainer');
+        var api = apiClient();
+        // jellyfin-web fills the container after the page is shown; add ours once its form is there.
+        if (!container || !api || !container.firstElementChild || container.querySelector('[data-recommender-settings]')) {
+            return;
+        }
+        var form = container.querySelector('form') || container;
+        form.insertAdjacentHTML('afterbegin', '<div class="verticalSection verticalSection-extrabottompadding" data-recommender-settings>'
+            + '<h2 class="sectionTitle">Recommendations</h2>'
+            + '<div class="checkboxContainer checkboxContainer-withDescription">'
+            + '<label><input type="checkbox" is="emby-checkbox" class="recommender-nextup" /><span>Show "Next in your franchises"</span></label>'
+            + '<div class="fieldDescription checkboxFieldDescription">The next film or series of each franchise you have started, at the top of the home screen and first in your recommendations playlist. Saved immediately.</div>'
+            + '</div></div>');
+        var box = form.querySelector('.recommender-nextup');
+        box.disabled = true;
+        api.getJSON(api.getUrl('Recommender/Settings')).then(function (settings) {
+            box.checked = !!settings.NextUp;
+            box.disabled = false;
+        });
+        box.addEventListener('change', function (e) {
+            e.stopPropagation(); // not part of jellyfin's own form
+            api.ajax({ type: 'POST', url: api.getUrl('Recommender/Settings'), data: JSON.stringify({ NextUp: box.checked }), contentType: 'application/json' })
+                .then(function () { delete cache[api.getCurrentUserId() + '|' + HOME_URL]; });
+        });
     }
 
     function renderHome() {
@@ -279,6 +295,7 @@
         frame = 0;
         renderHome();
         renderDetail();
+        renderSettings();
     }
 
     function schedule() {
