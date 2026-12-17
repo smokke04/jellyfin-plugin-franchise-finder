@@ -22,6 +22,11 @@
     // Our franchise row replaces the built-in "Collections" section.
     style.textContent = '.itemDetailPage[data-recommender-active] #similarCollapsible,'
         + ' .itemDetailPage[data-recommender-franchise] #collectionsCollapsible { display: none !important; }'
+        // Our combined Continue Watching row replaces jellyfin's own "Continue Watching" and "Next Up" sections
+        // (the only ones that watch video playback). They stay enabled in the home layout for apps that ship
+        // their own jellyfin-web, such as the Samsung Tizen app, where this script never runs.
+        + ' .homeSectionsContainer:has(> [data-recommender-home]) > .verticalSection:not([' + ROW_ATTR + '])'
+        + ':has(.itemsContainer[data-monitor^="videoplayback"]) { display: none !important; }'
         // Red ✕ on Continue Watching cards, shown with the hover overlay.
         + ' .recommender-hide-continue { position: absolute; top: 0.45em; right: 0.45em; z-index: 3; width: 1.9em; height: 1.9em;'
         + ' padding: 0; border: 0; border-radius: 50%; background: #d32f2f; color: #fff; cursor: pointer; display: flex;'
