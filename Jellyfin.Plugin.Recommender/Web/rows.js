@@ -110,29 +110,59 @@
         });
     }
 
-    function cardHtml(api, item, index) {
+    function isTv() {
+        return document.documentElement.classList.contains('layout-tv');
+    }
+
+    // Same markup as jellyfin-web 12.4's cardBuilder, so themes, hover overlays (play, ✓, ♥, ⋮) and TV focus
+    // behave exactly like the native rows. TV layout: the card is a focusable <button> without overlay buttons.
+    function cardMarkup(api, item, index, o) {
         var serverId = item.ServerId || api.serverId();
-        var href = '#/details?id=' + encodeURIComponent(item.Id) + '&serverId=' + encodeURIComponent(serverId);
-        var img = imageUrl(api, item);
-        var played = item.UserData && item.UserData.Played;
-        var year = item.ProductionYear ? String(item.ProductionYear) : '';
-        return '<div class="card overflowPortraitCard card-hoverable card-withuserdata" data-index="' + index + '"'
-            + ' data-id="' + escapeHtml(item.Id) + '" data-serverid="' + escapeHtml(serverId) + '"'
-            + ' data-type="' + escapeHtml(item.Type) + '" data-mediatype="' + escapeHtml(item.MediaType || '') + '"'
-            + ' data-isfolder="' + (item.IsFolder ? 'true' : 'false') + '" data-action="link">'
-            + '<div class="cardBox cardBox-bottompadded">'
-            + '<div class="cardScalable">'
-            + '<div class="cardPadder cardPadder-overflowPortrait"></div>'
-            + '<a href="' + href + '" data-action="link" class="cardImageContainer coveredImage cardContent itemAction"'
-            + ' aria-label="' + escapeHtml(item.Name) + '"'
-            + (img ? ' style="background-image:url(\'' + img.replace(/'/g, '%27') + '\')"' : '') + '>'
-            + (img ? '' : '<span class="cardText cardDefaultText">' + escapeHtml(item.Name) + '</span>')
-            + '</a>'
-            + (played ? '<div class="cardIndicators"><div class="playedIndicator indicator"><span class="material-icons indicatorIcon check" aria-hidden="true"></span></div></div>' : '')
+        var id = escapeHtml(item.Id);
+        var href = '#/details?id=' + encodeURIComponent(item.Id) + '&amp;serverId=' + encodeURIComponent(serverId);
+        var ud = item.UserData || {};
+        var bg = o.img ? ' style="background-image:url(\'' + o.img.replace(/'/g, '%27') + '\')"' : '';
+        var icon = '<span class="cardImageIcon material-icons ' + (item.Type === 'Movie' ? 'movie' : 'tv') + '" aria-hidden="true"></span>';
+        var data = ' data-index="' + index + '" data-isfolder="' + (item.IsFolder ? 'true' : 'false') + '"'
+            + ' data-serverid="' + escapeHtml(serverId) + '" data-id="' + id + '" data-type="' + escapeHtml(item.Type) + '"'
+            + ' data-mediatype="' + escapeHtml(item.MediaType || '') + '" data-context="home"';
+        var extras = (ud.Played ? '<div class="cardIndicators"><div class="playedIndicator indicator"><span class="material-icons indicatorIcon check" aria-hidden="true"></span></div></div>' : '')
+            + (o.progress ? '<div class="innerCardFooter fullInnerCardFooter innerCardFooterClear"><div class="itemProgressBar"><div class="itemProgressBarForeground" style="width:' + Math.round(o.progress) + '%;"></div></div></div>' : '');
+        var second = '<div class="cardText cardTextCentered cardText-secondary"><bdi>' + escapeHtml(o.second) + '</bdi></div>';
+        if (isTv()) {
+            return '<button type="button"' + data + ' data-action="link" class="card ' + o.shape + 'Card show-focus show-animation card-withuserdata itemAction" aria-label="' + escapeHtml(o.first) + '">'
+                + '<div class="cardBox cardBox-bottompadded"><div class="cardScalable">'
+                + '<div class="cardPadder cardPadder-' + o.shape + '">' + icon + '</div>'
+                + '<div class="cardImageContainer coveredImage cardContent"' + bg + '></div>' + extras
+                + '</div><div class="cardText cardTextCentered cardText-first"><bdi>' + escapeHtml(o.first) + '</bdi></div>' + second
+                + '</div></button>';
+        }
+        var btn = ' class="cardOverlayButton cardOverlayButton-hover itemAction paper-icon-button-light emby-button" data-id="' + id + '" data-serverid="' + escapeHtml(serverId) + '" data-itemtype="' + escapeHtml(item.Type) + '"';
+        return '<div' + data + ' class="card ' + o.shape + 'Card card-hoverable card-withuserdata">'
+            + '<div class="cardBox cardBox-bottompadded"><div class="cardScalable">'
+            + '<div class="cardPadder cardPadder-' + o.shape + '">' + icon + '</div>'
+            + '<a href="' + href + '" data-action="link" class="cardImageContainer coveredImage cardContent itemAction" aria-label="' + escapeHtml(o.first) + '" role="img"' + bg + '></a>'
+            + extras
+            + '<div class="cardOverlayContainer itemAction" data-action="link">'
+            + '<button is="paper-icon-button-light" class="cardOverlayButton cardOverlayButton-hover itemAction paper-icon-button-light cardOverlayFab-primary" data-action="resume" title="Play"><span class="material-icons cardOverlayButtonIcon cardOverlayButtonIcon-hover play_arrow" aria-hidden="true"></span></button>'
+            + '<div class="cardOverlayButton-br flex">'
+            + '<button is="emby-playstatebutton" type="button" data-action="none"' + btn + ' data-played="' + (ud.Played ? 'true' : 'false') + '" title="Mark played"><span class="material-icons cardOverlayButtonIcon cardOverlayButtonIcon-hover check playstatebutton-icon-' + (ud.Played ? 'played' : 'unplayed') + '" aria-hidden="true"></span></button>'
+            + '<button is="emby-ratingbutton" type="button" data-action="none"' + btn + ' data-likes="" data-isfavorite="' + (ud.IsFavorite ? 'true' : 'false') + '" title="Add to favorites"><span class="material-icons cardOverlayButtonIcon cardOverlayButtonIcon-hover favorite" aria-hidden="true"></span></button>'
+            + '<button is="paper-icon-button-light" class="cardOverlayButton cardOverlayButton-hover itemAction paper-icon-button-light" data-action="menu" title="More"><span class="material-icons cardOverlayButtonIcon cardOverlayButtonIcon-hover more_vert" aria-hidden="true"></span></button>'
+            + '</div></div>'
             + '</div>'
-            + '<div class="cardText cardTextCentered cardText-first"><bdi>' + escapeHtml(item.Name) + '</bdi></div>'
-            + '<div class="cardText cardTextCentered cardText-secondary"><bdi>' + escapeHtml(year) + '</bdi></div>'
+            + '<div class="cardText cardTextCentered cardText-first"><bdi><a href="' + href + '" data-id="' + id + '" data-serverid="' + escapeHtml(serverId) + '" data-type="' + escapeHtml(item.Type) + '" data-isfolder="' + (item.IsFolder ? 'true' : 'false') + '" class="itemAction textActionButton" title="' + escapeHtml(o.first) + '" data-action="link">' + escapeHtml(o.first) + '</a></bdi></div>'
+            + second
             + '</div></div>';
+    }
+
+    function cardHtml(api, item, index) {
+        return cardMarkup(api, item, index, {
+            shape: 'overflowPortrait',
+            img: imageUrl(api, item),
+            first: item.Name,
+            second: item.ProductionYear ? String(item.ProductionYear) : '',
+        });
     }
 
     // Continue Watching: wide cards like jellyfin-web's own (series thumb, else backdrop, else poster), with progress.
@@ -153,30 +183,16 @@
     }
 
     function wideCardHtml(api, item, index) {
-        var serverId = item.ServerId || api.serverId();
-        var href = '#/details?id=' + encodeURIComponent(item.Id) + '&serverId=' + encodeURIComponent(serverId);
-        var img = wideImageUrl(api, item);
-        var pct = item.UserData && item.UserData.PlayedPercentage;
         var isEpisode = item.Type === 'Episode';
-        var first = isEpisode ? item.SeriesName : item.Name;
-        var second = isEpisode
-            ? 'S' + (item.ParentIndexNumber || 0) + ':E' + (item.IndexNumber || 0) + (item.Name ? ' - ' + item.Name : '')
-            : (item.ProductionYear ? String(item.ProductionYear) : '');
-        return '<div class="card overflowBackdropCard card-hoverable card-withuserdata" data-index="' + index + '"'
-            + ' data-id="' + escapeHtml(item.Id) + '" data-serverid="' + escapeHtml(serverId) + '"'
-            + ' data-type="' + escapeHtml(item.Type) + '" data-mediatype="' + escapeHtml(item.MediaType || '') + '"'
-            + ' data-isfolder="false" data-action="link">'
-            + '<div class="cardBox cardBox-bottompadded">'
-            + '<div class="cardScalable">'
-            + '<div class="cardPadder cardPadder-overflowBackdrop"></div>'
-            + '<a href="' + href + '" data-action="link" class="cardImageContainer coveredImage cardContent itemAction"'
-            + ' aria-label="' + escapeHtml(first) + '"'
-            + (img ? ' style="background-image:url(\'' + img.replace(/'/g, '%27') + '\')"' : '') + '></a>'
-            + (pct ? '<div class="innerCardFooter fullInnerCardFooter innerCardFooterClear"><div class="itemProgressBar"><div class="itemProgressBarForeground" style="width:' + Math.round(pct) + '%;"></div></div></div>' : '')
-            + '</div>'
-            + '<div class="cardText cardTextCentered cardText-first"><bdi>' + escapeHtml(first) + '</bdi></div>'
-            + '<div class="cardText cardTextCentered cardText-secondary"><bdi>' + escapeHtml(second) + '</bdi></div>'
-            + '</div></div>';
+        return cardMarkup(api, item, index, {
+            shape: 'overflowBackdrop',
+            img: wideImageUrl(api, item),
+            first: isEpisode ? item.SeriesName : item.Name,
+            second: isEpisode
+                ? 'S' + (item.ParentIndexNumber || 0) + ':E' + (item.IndexNumber || 0) + (item.Name ? ' - ' + item.Name : '')
+                : (item.ProductionYear ? String(item.ProductionYear) : ''),
+            progress: item.UserData && item.UserData.PlayedPercentage,
+        });
     }
 
     function rowHtml(api, row, extraClass, titleExtra) {
@@ -246,7 +262,7 @@
     // ---- Home ----
 
     function drawHome(api, box, rows) {
-        var json = JSON.stringify(rows || []);
+        var json = (isTv() ? 'tv:' : '') + JSON.stringify(rows || []);
         if (box.getAttribute('data-json') === json) {
             return;
         }
