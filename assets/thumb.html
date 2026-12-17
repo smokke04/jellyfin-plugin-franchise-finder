@@ -3,50 +3,71 @@
 <head>
 <meta charset="utf-8">
 <title>Franchise Finder thumb</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Abril+Fatface&display=block" rel="stylesheet">
 <style>
-  html, body { margin: 0; width: 1280px; height: 720px; overflow: hidden; }
-  body {
-    background:
-      radial-gradient(900px 520px at 18% 30%, rgba(45, 212, 191, 0.18), transparent 60%),
-      radial-gradient(900px 600px at 85% 85%, rgba(139, 92, 246, 0.28), transparent 60%),
-      linear-gradient(135deg, #0b1020 0%, #141a33 55%, #1d1240 100%);
-    display: flex; align-items: center; justify-content: center; gap: 44px;
-    font-family: "Inter", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  /* Palette: ink #141311, cream #F2E8CF, red #C8102E, mustard #D9A441 — flat, no gradients, no glow. */
+  html, body { margin: 0; width: 1280px; height: 720px; overflow: hidden; background: #141311; }
+  .stage { position: relative; width: 1280px; height: 720px; }
+  .grain { position: absolute; inset: 0; opacity: 0.16; mix-blend-mode: screen; }
+  .franchise {
+    position: absolute; left: 168px; top: 78px; margin: 0;
+    font-family: "Anton", sans-serif; font-size: 214px; line-height: 0.86; letter-spacing: 2px;
+    color: #F2E8CF; text-transform: uppercase;
   }
-  .word { color: #fff; line-height: 0.95; }
-  .word .a { font-size: 128px; font-weight: 800; letter-spacing: -3px; }
-  .word .b {
-    font-size: 128px; font-weight: 800; letter-spacing: -3px;
-    background: linear-gradient(90deg, #2dd4bf 0%, #8b5cf6 100%);
-    -webkit-background-clip: text; background-clip: text; color: transparent;
+  .finder {
+    position: absolute; left: 560px; top: 258px; margin: 0;
+    font-family: "Abril Fatface", serif; font-size: 150px; line-height: 1;
+    color: #D9A441; transform: rotate(-4deg); transform-origin: left center;
   }
+  .rule { position: absolute; left: 172px; top: 300px; width: 360px; height: 10px; background: #C8102E; }
+  .strip { position: absolute; left: 0; top: 452px; }
 </style>
 </head>
 <body>
-  <svg width="300" height="300" viewBox="0 0 300 300" aria-hidden="true">
-    <defs>
-      <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#2dd4bf"/><stop offset="1" stop-color="#8b5cf6"/>
-      </linearGradient>
-    </defs>
-    <!-- the franchise: three linked film frames -->
-    <path d="M70 92 L150 150 L230 92" fill="none" stroke="url(#g)" stroke-width="10" stroke-linecap="round" opacity="0.85"/>
-    <g fill="#141a33" stroke="url(#g)" stroke-width="10">
-      <rect x="22" y="44" width="96" height="96" rx="18"/>
-      <rect x="182" y="44" width="96" height="96" rx="18"/>
-      <rect x="96" y="104" width="108" height="108" rx="20"/>
-    </g>
-    <!-- film perforations -->
-    <g fill="url(#g)">
-      <rect x="40" y="62" width="12" height="12" rx="3"/><rect x="40" y="110" width="12" height="12" rx="3"/>
-      <rect x="200" y="62" width="12" height="12" rx="3"/><rect x="200" y="110" width="12" height="12" rx="3"/>
-    </g>
-    <!-- play mark in the middle frame -->
-    <path d="M138 134 L174 158 L138 182 Z" fill="#fff"/>
-    <!-- the finder: magnifying glass -->
-    <circle cx="198" cy="214" r="44" fill="rgba(11,16,32,0.55)" stroke="#fff" stroke-width="12"/>
-    <path d="M230 246 L270 286" stroke="#fff" stroke-width="18" stroke-linecap="round"/>
+<div class="stage">
+  <svg class="grain" width="1280" height="720" aria-hidden="true">
+    <filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 0.95  0 0 0 0 0.85  0 0 0 0.55 0"/></filter>
+    <rect width="100%" height="100%" filter="url(#n)"/>
   </svg>
-  <div class="word"><div class="a">Franchise</div><div class="b">Finder</div></div>
+
+  <h1 class="franchise">Franchise</h1>
+  <div class="rule"></div>
+  <p class="finder">Finder</p>
+
+  <!-- A strip of film: the franchise in order. Frame III, the next one, is the one it finds. -->
+  <svg class="strip" width="1280" height="210" viewBox="0 0 1280 210" aria-hidden="true">
+    <rect x="0" y="0" width="1280" height="210" fill="#F2E8CF"/>
+    <g fill="#141311">
+      <!-- perforations, top and bottom -->
+      <g id="perf"><rect x="10" y="12" width="26" height="18" rx="3"/></g>
+      <use href="#perf" x="56"/><use href="#perf" x="112"/><use href="#perf" x="168"/><use href="#perf" x="224"/><use href="#perf" x="280"/>
+      <use href="#perf" x="336"/><use href="#perf" x="392"/><use href="#perf" x="448"/><use href="#perf" x="504"/><use href="#perf" x="560"/>
+      <use href="#perf" x="616"/><use href="#perf" x="672"/><use href="#perf" x="728"/><use href="#perf" x="784"/><use href="#perf" x="840"/>
+      <use href="#perf" x="896"/><use href="#perf" x="952"/><use href="#perf" x="1008"/><use href="#perf" x="1064"/><use href="#perf" x="1120"/>
+      <use href="#perf" x="1176"/><use href="#perf" x="1232"/>
+      <g transform="translate(0 168)">
+        <use href="#perf"/><use href="#perf" x="56"/><use href="#perf" x="112"/><use href="#perf" x="168"/><use href="#perf" x="224"/><use href="#perf" x="280"/>
+        <use href="#perf" x="336"/><use href="#perf" x="392"/><use href="#perf" x="448"/><use href="#perf" x="504"/><use href="#perf" x="560"/>
+        <use href="#perf" x="616"/><use href="#perf" x="672"/><use href="#perf" x="728"/><use href="#perf" x="784"/><use href="#perf" x="840"/>
+        <use href="#perf" x="896"/><use href="#perf" x="952"/><use href="#perf" x="1008"/><use href="#perf" x="1064"/><use href="#perf" x="1120"/>
+        <use href="#perf" x="1176"/><use href="#perf" x="1232"/>
+      </g>
+      <!-- frames -->
+      <rect x="-60" y="44" width="200" height="122"/>
+      <rect x="170" y="44" width="200" height="122"/>
+      <rect x="400" y="44" width="200" height="122"/>
+      <rect x="860" y="44" width="200" height="122"/>
+      <rect x="1090" y="44" width="200" height="122"/>
+    </g>
+    <rect x="630" y="44" width="200" height="122" fill="#C8102E"/>
+    <g font-family="Anton, sans-serif" font-size="78" text-anchor="middle" fill="#F2E8CF">
+      <text x="270" y="134">I</text>
+      <text x="500" y="134">II</text>
+      <text x="730" y="134">III</text>
+      <text x="960" y="134" fill="#3a3632">IV</text>
+    </g>
+  </svg>
+</div>
 </body>
 </html>
