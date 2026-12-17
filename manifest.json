@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/smokke04/jellyfin-plugin-franchise-finder/main/assets/thumb.png",
     "versions": [
       {
+        "version": "0.1.12.0",
+        "changelog": "Renamed to Franchise Finder, with its own picture.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://github.com/smokke04/jellyfin-plugin-franchise-finder/releases/download/v0.1.12/recommender_0.1.12.0.zip",
+        "checksum": "a08c0b9ce4c6a2fdc027a428e9b23bf0",
+        "timestamp": "2026-12-17T19:11:06Z"
+      },
+      {
         "version": "0.1.11.0",
         "changelog": "Renamed to Franchise Finder, with its own picture.",
         "targetAbi": "12.4.0.0",
