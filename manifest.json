@@ -9,6 +9,14 @@
     "imageUrl": "",
     "versions": [
       {
+        "version": "0.1.3.0",
+        "changelog": "Hide jellyfin-web's built-in \"Collections\" section on titles whose franchise our rows already show.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://github.com/smokke04/jellyfin-plugin-recommender/releases/download/v0.1.3/recommender_0.1.3.0.zip",
+        "checksum": "c1e499dae8930a15792daf463d49d1c6",
+        "timestamp": "2026-12-17T14:18:09Z"
+      },
+      {
         "version": "0.1.2.0",
         "changelog": "Rows appear instantly (prefetch on hover/focus and URL change, home rows shown from the last visit). On a franchise title the row starts with the next entry after it (Episode III \u2192 IV). Franchises with 3 or fewer other titles lead \"More like this\" instead of getting their own row.",
         "targetAbi": "12.4.0.0",
