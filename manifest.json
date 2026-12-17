@@ -1,13 +1,21 @@
 [
   {
     "guid": "7374b55f-1b3f-4ce6-9161-ae73716f1a7b",
-    "name": "Recommender",
+    "name": "Franchise Finder",
     "description": "Franchise-aware \"More from\" and \"More like this\" rows on detail pages, per-user home rows, and a nightly per-user recommendations playlist. Library-only: never suggests titles you don't have.",
-    "overview": "Recommendations from titles already in your library",
+    "overview": "Franchise-aware recommendations from titles already in your library",
     "owner": "smokke04",
     "category": "General",
-    "imageUrl": "",
+    "imageUrl": "https://raw.githubusercontent.com/smokke04/jellyfin-plugin-franchise-finder/main/assets/thumb.png",
     "versions": [
+      {
+        "version": "0.1.11.0",
+        "changelog": "Renamed to Franchise Finder, with its own picture.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://github.com/smokke04/jellyfin-plugin-franchise-finder/releases/download/v0.1.11/recommender_0.1.11.0.zip",
+        "checksum": "d164e944be300a3ea91afd92775c3c34",
+        "timestamp": "2026-12-17T15:35:36Z"
+      },
       {
         "version": "0.1.10.0",
         "changelog": "Fix: API-key requests to the similar-items and recommender endpoints returned 400 (empty user id).",
