@@ -33,7 +33,7 @@ public class RegisterIntegrationsTask : IScheduledTask, IConfigurableScheduledTa
     }
 
     /// <inheritdoc />
-    public string Name => "Register recommender integrations";
+    public string Name => "Register Franchise Finder integrations";
 
     /// <inheritdoc />
     public string Key => "RecommenderRegisterIntegrations";
@@ -42,7 +42,7 @@ public class RegisterIntegrationsTask : IScheduledTask, IConfigurableScheduledTa
     public string Description => "Registers the detail-page rows script with File Transformation.";
 
     /// <inheritdoc />
-    public string Category => "Recommender";
+    public string Category => "Franchise Finder";
 
     /// <inheritdoc />
     public bool IsHidden => true;

@@ -294,7 +294,7 @@
         }
         var form = container.querySelector('form') || container;
         form.insertAdjacentHTML('afterbegin', '<div class="verticalSection verticalSection-extrabottompadding" data-recommender-settings>'
-            + '<h2 class="sectionTitle">Recommendations</h2>'
+            + '<h2 class="sectionTitle">Franchise Finder</h2>'
             + '<div class="checkboxContainer checkboxContainer-withDescription">'
             + '<label><input type="checkbox" is="emby-checkbox" class="recommender-nextup" /><span>Show "Next in your franchises"</span></label>'
             + '<div class="fieldDescription checkboxFieldDescription">The next film or series of each franchise you have started, at the top of the home screen and first in your recommendations playlist. Saved immediately.</div>'

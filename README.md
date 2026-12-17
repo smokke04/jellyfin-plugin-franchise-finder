@@ -1,6 +1,6 @@
-<img src="assets/icon.svg" width="64" height="64" alt="">
+<img src="assets/thumb.png" alt="Franchise Finder">
 
-# Jellyfin Recommender
+# Franchise Finder for Jellyfin
 
 A Jellyfin **12.4** plugin that recommends titles **already in your library**: it never suggests anything you don't have.
 
@@ -21,9 +21,9 @@ rename franchises on the settings page.
 1. Install **File Transformation** (it injects the rows into jellyfin-web). It's available from the
    `https://www.iamparadox.dev/jellyfin/plugins/manifest.json` repository.
 2. Dashboard → Plugins → Repositories → add
-   `https://raw.githubusercontent.com/smokke04/jellyfin-plugin-recommender/main/manifest.json`,
-   then install **Recommender** from the catalogue and restart Jellyfin.
-3. Dashboard → Plugins → Recommender: enter a **TMDB API key** (v3). Then run Scheduled Tasks → Recommender →
+   `https://raw.githubusercontent.com/smokke04/jellyfin-plugin-franchise-finder/main/manifest.json`,
+   then install **Franchise Finder** from the catalogue and restart Jellyfin.
+3. Dashboard → Plugins → Franchise Finder: enter a **TMDB API key** (v3). Then run Scheduled Tasks → Franchise Finder →
    **Refresh recommendation data** once; after that it runs nightly.
 
 ## Franchise overrides

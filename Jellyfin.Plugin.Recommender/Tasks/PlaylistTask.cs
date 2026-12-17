@@ -65,7 +65,7 @@ public class PlaylistTask : IScheduledTask
     public string Description => "Rebuilds each user's private recommendations playlist.";
 
     /// <inheritdoc />
-    public string Category => "Recommender";
+    public string Category => "Franchise Finder";
 
     private static string MapPath => Path.Combine(CacheStore.DataFolder, "playlists.json");
 

@@ -59,7 +59,7 @@ public class RefreshCacheTask : IScheduledTask
     public string Description => "Fetches TMDB recommendations, collections and keywords and Wikidata franchise links for the library, and rebuilds the franchise graph.";
 
     /// <inheritdoc />
-    public string Category => "Recommender";
+    public string Category => "Franchise Finder";
 
     /// <summary>
     /// Gets the library's movies and series as cache keys ("movie:11", "tv:4194").

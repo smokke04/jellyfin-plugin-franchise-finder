@@ -26,7 +26,7 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
     }
 
     /// <inheritdoc />
-    public override string Name => "Recommender";
+    public override string Name => "Franchise Finder";
 
     /// <inheritdoc />
     public override Guid Id => Guid.Parse("7374b55f-1b3f-4ce6-9161-ae73716f1a7b");

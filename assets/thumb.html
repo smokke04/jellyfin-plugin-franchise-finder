@@ -1,0 +1,52 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Franchise Finder thumb</title>
+<style>
+  html, body { margin: 0; width: 1280px; height: 720px; overflow: hidden; }
+  body {
+    background:
+      radial-gradient(900px 520px at 18% 30%, rgba(45, 212, 191, 0.18), transparent 60%),
+      radial-gradient(900px 600px at 85% 85%, rgba(139, 92, 246, 0.28), transparent 60%),
+      linear-gradient(135deg, #0b1020 0%, #141a33 55%, #1d1240 100%);
+    display: flex; align-items: center; justify-content: center; gap: 44px;
+    font-family: "Inter", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  }
+  .word { color: #fff; line-height: 0.95; }
+  .word .a { font-size: 128px; font-weight: 800; letter-spacing: -3px; }
+  .word .b {
+    font-size: 128px; font-weight: 800; letter-spacing: -3px;
+    background: linear-gradient(90deg, #2dd4bf 0%, #8b5cf6 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+</style>
+</head>
+<body>
+  <svg width="300" height="300" viewBox="0 0 300 300" aria-hidden="true">
+    <defs>
+      <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#2dd4bf"/><stop offset="1" stop-color="#8b5cf6"/>
+      </linearGradient>
+    </defs>
+    <!-- the franchise: three linked film frames -->
+    <path d="M70 92 L150 150 L230 92" fill="none" stroke="url(#g)" stroke-width="10" stroke-linecap="round" opacity="0.85"/>
+    <g fill="#141a33" stroke="url(#g)" stroke-width="10">
+      <rect x="22" y="44" width="96" height="96" rx="18"/>
+      <rect x="182" y="44" width="96" height="96" rx="18"/>
+      <rect x="96" y="104" width="108" height="108" rx="20"/>
+    </g>
+    <!-- film perforations -->
+    <g fill="url(#g)">
+      <rect x="40" y="62" width="12" height="12" rx="3"/><rect x="40" y="110" width="12" height="12" rx="3"/>
+      <rect x="200" y="62" width="12" height="12" rx="3"/><rect x="200" y="110" width="12" height="12" rx="3"/>
+    </g>
+    <!-- play mark in the middle frame -->
+    <path d="M138 134 L174 158 L138 182 Z" fill="#fff"/>
+    <!-- the finder: magnifying glass -->
+    <circle cx="198" cy="214" r="44" fill="rgba(11,16,32,0.55)" stroke="#fff" stroke-width="12"/>
+    <path d="M230 246 L270 286" stroke="#fff" stroke-width="18" stroke-linecap="round"/>
+  </svg>
+  <div class="word"><div class="a">Franchise</div><div class="b">Finder</div></div>
+</body>
+</html>

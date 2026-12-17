@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
 PROJ = ROOT / "Jellyfin.Plugin.Recommender"
 TEST = "http://jellyfin-test:8096"
-REPO_NAME = "Recommender (dev)"
+REPO_NAME = "Franchise Finder (dev)"
 
 
 def meta():
@@ -69,7 +69,7 @@ def package(base_url, version=None, merge=None):
     if merge and Path(merge).exists():
         old = json.loads(Path(merge).read_text())
         versions += [v for p in old if p["guid"] == info["guid"] for v in p["versions"] if v["version"] != version]
-    manifest = json.dumps([dict(info, imageUrl="", versions=versions)], indent=2) + "\n"
+    manifest = json.dumps([dict(info, imageUrl=m.get("imageUrl", ""), versions=versions)], indent=2) + "\n"
     (DIST / "manifest.json").write_text(manifest)
     if merge:
         Path(merge).write_text(manifest)
