@@ -9,6 +9,14 @@
     "imageUrl": "",
     "versions": [
       {
+        "version": "0.1.10.0",
+        "changelog": "Fix: API-key requests to the similar-items and recommender endpoints returned 400 (empty user id).",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://github.com/smokke04/jellyfin-plugin-recommender/releases/download/v0.1.10/recommender_0.1.10.0.zip",
+        "checksum": "ad7257fcbb581e65c3599807427d79a5",
+        "timestamp": "2026-12-17T15:25:57Z"
+      },
+      {
         "version": "0.1.9.0",
         "changelog": "\"More like this\" in every app: the server's similar-items answer (Android TV, Streamyfin, mobile) uses the recommender (franchise first). Red \u2715 on Continue Watching cards (hide until watched again).",
         "targetAbi": "12.4.0.0",
