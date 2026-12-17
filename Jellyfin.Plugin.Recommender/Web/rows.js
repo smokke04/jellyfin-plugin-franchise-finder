@@ -299,11 +299,17 @@
         if (!sections || !api) {
             return;
         }
-        var box = tab.querySelector('[data-recommender-home]');
+        // Inside jellyfin's sections container, first: banners such as Media Bar push that container down below
+        // themselves, so our rows sit right under them. jellyfin-web rebuilds the container on each home load;
+        // the box is then recreated here and drawn from cache in the same frame.
+        var box = sections.querySelector(':scope > [data-recommender-home]');
         if (!box) {
             box = document.createElement('div');
             box.setAttribute('data-recommender-home', '');
-            sections.parentNode.insertBefore(box, sections);
+            sections.insertBefore(box, sections.firstChild);
+        }
+        if (sections.firstChild !== box) {
+            sections.insertBefore(box, sections.firstChild);
         }
         var entry = load(HOME_URL);
         if (!entry || box.getAttribute('data-shown') === String(entry.t)) {
