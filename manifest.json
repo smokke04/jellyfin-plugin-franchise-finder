@@ -9,6 +9,14 @@
     "imageUrl": "",
     "versions": [
       {
+        "version": "0.1.5.0",
+        "changelog": "One combined Continue Watching row (partly watched + next episodes, most recent first) at the top of home. \"Next in your franchises\" is off by default and comes last.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://github.com/smokke04/jellyfin-plugin-recommender/releases/download/v0.1.5/recommender_0.1.5.0.zip",
+        "checksum": "946b4432338d1daedb74c2c1f1f41afd",
+        "timestamp": "2026-12-17T14:29:02Z"
+      },
+      {
         "version": "0.1.4.0",
         "changelog": "\"Next in your franchises\" is a personal setting in Settings \u2192 Home (no more \u2715 on the row).",
         "targetAbi": "12.4.0.0",
