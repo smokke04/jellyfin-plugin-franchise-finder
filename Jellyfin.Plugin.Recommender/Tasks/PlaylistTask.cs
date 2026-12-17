@@ -96,7 +96,7 @@ public class PlaylistTask : IScheduledTask
             try
             {
                 var state = _watch.Get(user);
-                var picks = TopPicksBuilder.Build(cache, snap.Keys, state.States, state.Favourites, DateTime.UtcNow, Math.Clamp(config.PlaylistSize, 5, 100), !config.NextUpDisabledUserIds.Contains(user.Id));
+                var picks = TopPicksBuilder.Build(cache, snap.Keys, state.States, state.Favourites, DateTime.UtcNow, Math.Clamp(config.PlaylistSize, 5, 100), config.NextUpEnabledUserIds.Contains(user.Id));
                 var ids = picks
                     .Select(k => snap.ByKey.GetValueOrDefault(k) switch
                     {

@@ -6,7 +6,7 @@ using Jellyfin.Plugin.Recommender.Cache;
 namespace Jellyfin.Plugin.Recommender.Recommendations;
 
 /// <summary>
-/// Builds the per-user home rows: next in your franchises (optional), top picks, and two "Because you watched" rows.
+/// Builds the per-user home rows: top picks, two "Because you watched" rows, and next in your franchises (opt-in, last).
 /// </summary>
 public static class HomeRowsBuilder
 {
@@ -43,10 +43,6 @@ public static class HomeRowsBuilder
         var rows = new List<HomeRow>();
 
         var nextUp = nextUpEnabled ? TopPicksBuilder.NextInFranchises(cache, inLibrary, W).Take(12).ToList() : [];
-        if (nextUp.Count > 0)
-        {
-            rows.Add(new HomeRow("nextup", null, nextUp));
-        }
 
         var picks = TopPicksBuilder.Build(cache, inLibrary, watch, favourites, now, 20 + nextUp.Count, includeNextUp: false)
             .Where(k => !nextUp.Contains(k))
@@ -78,6 +74,12 @@ public static class HomeRowsBuilder
             {
                 rows.Add(new HomeRow("because", key, similar));
             }
+        }
+
+        // "Next in your franchises" (opt-in) comes last.
+        if (nextUp.Count > 0)
+        {
+            rows.Add(new HomeRow("nextup", null, nextUp));
         }
 
         return rows;

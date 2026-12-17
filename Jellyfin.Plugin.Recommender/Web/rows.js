@@ -135,12 +135,56 @@
             + '</div></div>';
     }
 
+    // Continue Watching: wide cards like jellyfin-web's own (series thumb, else backdrop, else poster), with progress.
+    function wideImageUrl(api, item) {
+        if (item.ImageTags && item.ImageTags.Thumb) {
+            return api.getScaledImageUrl(item.Id, { type: 'Thumb', maxWidth: 500, tag: item.ImageTags.Thumb });
+        }
+        if (item.ParentThumbItemId && item.ParentThumbImageTag) {
+            return api.getScaledImageUrl(item.ParentThumbItemId, { type: 'Thumb', maxWidth: 500, tag: item.ParentThumbImageTag });
+        }
+        if (item.BackdropImageTags && item.BackdropImageTags.length) {
+            return api.getScaledImageUrl(item.Id, { type: 'Backdrop', maxWidth: 500, tag: item.BackdropImageTags[0] });
+        }
+        if (item.ParentBackdropItemId && item.ParentBackdropImageTags && item.ParentBackdropImageTags.length) {
+            return api.getScaledImageUrl(item.ParentBackdropItemId, { type: 'Backdrop', maxWidth: 500, tag: item.ParentBackdropImageTags[0] });
+        }
+        return imageUrl(api, item);
+    }
+
+    function wideCardHtml(api, item, index) {
+        var serverId = item.ServerId || api.serverId();
+        var href = '#/details?id=' + encodeURIComponent(item.Id) + '&serverId=' + encodeURIComponent(serverId);
+        var img = wideImageUrl(api, item);
+        var pct = item.UserData && item.UserData.PlayedPercentage;
+        var isEpisode = item.Type === 'Episode';
+        var first = isEpisode ? item.SeriesName : item.Name;
+        var second = isEpisode
+            ? 'S' + (item.ParentIndexNumber || 0) + ':E' + (item.IndexNumber || 0) + (item.Name ? ' - ' + item.Name : '')
+            : (item.ProductionYear ? String(item.ProductionYear) : '');
+        return '<div class="card overflowBackdropCard card-hoverable card-withuserdata" data-index="' + index + '"'
+            + ' data-id="' + escapeHtml(item.Id) + '" data-serverid="' + escapeHtml(serverId) + '"'
+            + ' data-type="' + escapeHtml(item.Type) + '" data-mediatype="' + escapeHtml(item.MediaType || '') + '"'
+            + ' data-isfolder="false" data-action="link">'
+            + '<div class="cardBox cardBox-bottompadded">'
+            + '<div class="cardScalable">'
+            + '<div class="cardPadder cardPadder-overflowBackdrop"></div>'
+            + '<a href="' + href + '" data-action="link" class="cardImageContainer coveredImage cardContent itemAction"'
+            + ' aria-label="' + escapeHtml(first) + '"'
+            + (img ? ' style="background-image:url(\'' + img.replace(/'/g, '%27') + '\')"' : '') + '></a>'
+            + (pct ? '<div class="innerCardFooter fullInnerCardFooter innerCardFooterClear"><div class="itemProgressBar"><div class="itemProgressBarForeground" style="width:' + Math.round(pct) + '%;"></div></div></div>' : '')
+            + '</div>'
+            + '<div class="cardText cardTextCentered cardText-first"><bdi>' + escapeHtml(first) + '</bdi></div>'
+            + '<div class="cardText cardTextCentered cardText-secondary"><bdi>' + escapeHtml(second) + '</bdi></div>'
+            + '</div></div>';
+    }
+
     function rowHtml(api, row, extraClass, titleExtra) {
         return '<div class="verticalSection ' + (extraClass || 'detailVerticalSection') + '" ' + ROW_ATTR + '="' + escapeHtml(row.Kind) + '">'
             + '<h2 class="sectionTitle sectionTitle-cards padded-left padded-right">' + escapeHtml(row.Title) + (titleExtra || '') + '</h2>'
             + '<div is="emby-scroller" class="padded-top-focusscale padded-bottom-focusscale" data-centerfocus="true">'
             + '<div is="emby-itemscontainer" class="scrollSlider focuscontainer-x itemsContainer">'
-            + row.Items.map(function (item, i) { return cardHtml(api, item, i); }).join('')
+            + row.Items.map(function (item, i) { return row.Kind === 'continue' ? wideCardHtml(api, item, i) : cardHtml(api, item, i); }).join('')
             + '</div></div></div>';
     }
 

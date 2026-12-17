@@ -6,5 +6,5 @@ namespace Jellyfin.Plugin.Recommender.Api;
 public sealed class UserSettingsDto
 {
     /// <summary>Gets or sets a value indicating whether "next in your franchises" is shown.</summary>
-    public bool NextUp { get; set; } = true;
+    public bool NextUp { get; set; }
 }

@@ -25,13 +25,13 @@ public class HomeRowsTests
     };
 
     [Fact]
-    public void Rows_NextUpTopPicksAndTwoBecauseRowsFromDifferentFranchises()
+    public void Rows_TopPicksTwoBecauseRows_NextUpLast()
     {
         var rows = HomeRowsBuilder.Build(Library, All, Watch, new HashSet<string>(), Now, true);
-        Assert.Equal(["nextup", "toppicks", "because", "because"], rows.Select(r => r.Kind));
-        Assert.Equal("movie:1892", rows[0].Keys[0]);
+        Assert.Equal(["toppicks", "because", "because", "nextup"], rows.Select(r => r.Kind));
+        Assert.Equal("movie:1892", rows[^1].Keys[0]);
         Assert.Equal(["movie:1891", "movie:808"], rows.Where(r => r.Kind == "because").Select(r => r.SeedKey));
-        Assert.Empty(rows[1].Keys.Intersect(rows[0].Keys));
+        Assert.Empty(rows[0].Keys.Intersect(rows[^1].Keys));
     }
 
     [Fact]

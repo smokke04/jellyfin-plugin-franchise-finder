@@ -25,12 +25,15 @@ namespace Jellyfin.Plugin.Recommender.Api;
 public class RecommenderController : ControllerBase
 {
     private const string UserIdClaim = "Jellyfin-UserId";
+
+    private static readonly DtoOptions ContinueDtoOptions = new() { Fields = [ItemFields.PrimaryImageAspectRatio], EnableUserData = true };
     private readonly CacheStore _store;
     private readonly LibraryIndex _index;
     private readonly WatchStateService _watch;
     private readonly ILibraryManager _libraryManager;
     private readonly IUserManager _userManager;
     private readonly IDtoService _dtoService;
+    private readonly ContinueWatchingService _continueWatching;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="RecommenderController"/> class.
@@ -41,8 +44,10 @@ public class RecommenderController : ControllerBase
     /// <param name="libraryManager">The library manager.</param>
     /// <param name="userManager">The user manager.</param>
     /// <param name="dtoService">The DTO service.</param>
-    public RecommenderController(CacheStore store, LibraryIndex index, WatchStateService watch, ILibraryManager libraryManager, IUserManager userManager, IDtoService dtoService)
+    /// <param name="continueWatching">The combined Continue Watching / Next Up service.</param>
+    public RecommenderController(CacheStore store, LibraryIndex index, WatchStateService watch, ILibraryManager libraryManager, IUserManager userManager, IDtoService dtoService, ContinueWatchingService continueWatching)
     {
+        _continueWatching = continueWatching;
         _store = store;
         _index = index;
         _watch = watch;
@@ -109,7 +114,14 @@ public class RecommenderController : ControllerBase
         var snap = _index.Get();
         var state = _watch.Get(user);
         var rows = HomeRowsBuilder.Build(_store.Current, snap.Keys, state.States, state.Favourites, DateTime.UtcNow, NextUpEnabled(user.Id));
-        return rows
+        var result = new List<RecommendationRow>();
+        var continueItems = _continueWatching.Get(user, state);
+        if (continueItems.Count > 0)
+        {
+            result.Add(new RecommendationRow { Kind = "continue", Title = "Continue Watching", Items = _dtoService.GetBaseItemDtos(continueItems, ContinueDtoOptions, user) });
+        }
+
+        return result.Concat(rows
             .Select(r => new RecommendationRow
             {
                 Kind = r.Kind,
@@ -121,7 +133,7 @@ public class RecommenderController : ControllerBase
                 },
                 Items = ToDtos(r.Keys, snap, user),
             })
-            .Where(r => r.Items.Count > 0)
+            .Where(r => r.Items.Count > 0))
             .ToList();
     }
 
@@ -154,8 +166,8 @@ public class RecommenderController : ControllerBase
             return Forbid();
         }
 
-        var disabled = plugin.Configuration.NextUpDisabledUserIds.Where(id => id != user.Id);
-        plugin.Configuration.NextUpDisabledUserIds = (settings.NextUp ? disabled : disabled.Append(user.Id)).ToArray();
+        var enabled = plugin.Configuration.NextUpEnabledUserIds.Where(id => id != user.Id);
+        plugin.Configuration.NextUpEnabledUserIds = (settings.NextUp ? enabled.Append(user.Id) : enabled).ToArray();
         plugin.SaveConfiguration();
         return new UserSettingsDto { NextUp = NextUpEnabled(user.Id) };
     }
@@ -173,7 +185,7 @@ public class RecommenderController : ControllerBase
         return stream is null ? NotFound() : File(stream, "application/javascript");
     }
 
-    private static bool NextUpEnabled(Guid userId) => Plugin.Instance?.Configuration.NextUpDisabledUserIds.Contains(userId) != true;
+    private static bool NextUpEnabled(Guid userId) => Plugin.Instance?.Configuration.NextUpEnabledUserIds.Contains(userId) == true;
 
     private User? CurrentUser()
     {

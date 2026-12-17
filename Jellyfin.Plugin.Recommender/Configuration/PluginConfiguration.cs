@@ -25,10 +25,10 @@ public class PluginConfiguration : BasePluginConfiguration
     public string PlaylistName { get; set; } = "Recommended for you";
 
     /// <summary>
-    /// Gets or sets the users who turned off "next in franchise" on their home screen and playlist.
+    /// Gets or sets the users who turned on "Next in your franchises" (off by default) on their home screen and playlist.
     /// </summary>
     [SuppressMessage("Performance", "CA1819:Properties should not return arrays", Justification = "XML-serialized plugin configuration")]
-    public Guid[] NextUpDisabledUserIds { get; set; } = [];
+    public Guid[] NextUpEnabledUserIds { get; set; } = [];
 
     /// <summary>
     /// Gets or sets the length of the nightly playlist.
