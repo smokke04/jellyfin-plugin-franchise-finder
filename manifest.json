@@ -1,0 +1,21 @@
+[
+  {
+    "guid": "7374b55f-1b3f-4ce6-9161-ae73716f1a7b",
+    "name": "Recommender",
+    "description": "Franchise-aware \"More from\" and \"More like this\" rows on detail pages, per-user home rows, and a nightly per-user recommendations playlist. Library-only: never suggests titles you don't have.",
+    "overview": "Recommendations from titles already in your library",
+    "owner": "smokke04",
+    "category": "General",
+    "imageUrl": "",
+    "versions": [
+      {
+        "version": "0.1.0.0",
+        "changelog": "Initial skeleton.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://github.com/smokke04/jellyfin-plugin-recommender/releases/download/v0.1.0/recommender_0.1.0.0.zip",
+        "checksum": "314f1697d2c357b16d070409081c7509",
+        "timestamp": "2026-12-17T13:12:22Z"
+      }
+    ]
+  }
+]
