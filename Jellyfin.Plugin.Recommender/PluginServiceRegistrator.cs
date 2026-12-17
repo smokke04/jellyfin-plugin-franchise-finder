@@ -1,8 +1,10 @@
+using Jellyfin.Plugin.Recommender.Api;
 using Jellyfin.Plugin.Recommender.Cache;
 using Jellyfin.Plugin.Recommender.Library;
 using Jellyfin.Plugin.Recommender.Sources;
 using MediaBrowser.Controller;
 using MediaBrowser.Controller.Plugins;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Jellyfin.Plugin.Recommender;
@@ -16,6 +18,7 @@ public class PluginServiceRegistrator : IPluginServiceRegistrator
     public void RegisterServices(IServiceCollection serviceCollection, IServerApplicationHost applicationHost)
     {
         serviceCollection.AddSingleton<CacheStore>();
+        serviceCollection.Configure<RouteOptions>(o => o.ConstraintMap[RecommenderItemRouteConstraint.Name] = typeof(RecommenderItemRouteConstraint));
         serviceCollection.AddSingleton<TmdbClient>();
         serviceCollection.AddSingleton<WikidataClient>();
         serviceCollection.AddSingleton<LibraryIndex>();

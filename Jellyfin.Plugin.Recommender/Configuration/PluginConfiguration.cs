@@ -36,6 +36,12 @@ public class PluginConfiguration : BasePluginConfiguration
     public int PlaylistSize { get; set; } = 30;
 
     /// <summary>
+    /// Gets or sets a value indicating whether Jellyfin's own "similar items" endpoints return the recommender's picks,
+    /// so native apps (Android TV, Streamyfin, mobile) show them in their "More like this" row.
+    /// </summary>
+    public bool OverrideSimilarItems { get; set; } = true;
+
+    /// <summary>
     /// Gets or sets the franchise overrides as JSON (same format as overrides.json; edited on the settings page).
     /// </summary>
     public string OverridesJson { get; set; } = string.Empty;

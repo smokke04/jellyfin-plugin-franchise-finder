@@ -21,6 +21,13 @@
                         </label>
                         <div class="fieldDescription checkboxFieldDescription">For apps that don't show the injected rows (Streamyfin, Android TV).</div>
                     </div>
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label">
+                            <input id="OverrideSimilarItems" name="OverrideSimilarItems" type="checkbox" is="emby-checkbox" />
+                            <span>Use these recommendations for "More like this" in every app</span>
+                        </label>
+                        <div class="fieldDescription checkboxFieldDescription">Android TV, Streamyfin and the mobile apps ask the server for similar titles; they get the franchise first, then similar titles.</div>
+                    </div>
                     <div class="inputContainer">
                         <label class="inputLabel inputLabelUnfocused" for="PlaylistName">Playlist name</label>
                         <input id="PlaylistName" name="PlaylistName" type="text" is="emby-input" />
@@ -52,6 +59,7 @@
                         document.querySelector('#EnablePlaylists').checked = config.EnablePlaylists;
                         document.querySelector('#PlaylistName').value = config.PlaylistName || '';
                         document.querySelector('#OverridesJson').value = config.OverridesJson || '';
+                        document.querySelector('#OverrideSimilarItems').checked = config.OverrideSimilarItems !== false;
                         var norm = function (id) { return String(id).replace(/-/g, '').toLowerCase(); };
                         var enabled = (config.NextUpEnabledUserIds || []).map(norm);
                         ApiClient.getUsers().then(function (users) {
@@ -77,6 +85,7 @@
                             try { JSON.parse(overrides); } catch (err) { Dashboard.hideLoadingMsg(); Dashboard.alert('Franchise overrides are not valid JSON: ' + err.message); return; }
                         }
                         config.OverridesJson = overrides;
+                        config.OverrideSimilarItems = document.querySelector('#OverrideSimilarItems').checked;
                         config.NextUpEnabledUserIds = Array.prototype.filter.call(document.querySelectorAll('.nextUpUser'), function (c) { return c.checked; })
                             .map(function (c) { return c.getAttribute('data-id'); });
                         ApiClient.updatePluginConfiguration(RecommenderConfig.pluginUniqueId, config).then(function (result) {
