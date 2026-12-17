@@ -9,6 +9,14 @@
     "imageUrl": "",
     "versions": [
       {
+        "version": "0.1.8.0",
+        "changelog": "Red \u2715 on Continue Watching cards: hides a film or series from the row until it is watched again (progress is kept).",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://github.com/smokke04/jellyfin-plugin-recommender/releases/download/v0.1.8/recommender_0.1.8.0.zip",
+        "checksum": "d8015fd87c41a0c921e28d3d385cbdf2",
+        "timestamp": "2026-12-17T15:13:35Z"
+      },
+      {
         "version": "0.1.7.0",
         "changelog": "Cards use jellyfin-web's exact card markup: same hover overlay (play, played, favourite, more) and theme effects; focusable buttons in TV layout.",
         "targetAbi": "12.4.0.0",
