@@ -9,6 +9,14 @@
     "imageUrl": "",
     "versions": [
       {
+        "version": "0.1.1.0",
+        "changelog": "Fix: the injected script broke the jellyfin-web login page (it was also appended to JS chunks).",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://github.com/smokke04/jellyfin-plugin-recommender/releases/download/v0.1.1/recommender_0.1.1.0.zip",
+        "checksum": "91e0d0d7ce4a0e95bdc1d8f4acdb9785",
+        "timestamp": "2026-12-17T14:04:57Z"
+      },
+      {
         "version": "0.1.0.0",
         "changelog": "Initial skeleton.",
         "targetAbi": "12.4.0.0",
