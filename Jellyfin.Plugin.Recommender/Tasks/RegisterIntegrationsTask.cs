@@ -59,7 +59,7 @@ public class RegisterIntegrationsTask : IScheduledTask, IConfigurableScheduledTa
         var payload = JsonSerializer.Serialize(new Dictionary<string, string>
         {
             ["id"] = TransformationId.ToString(),
-            ["fileNamePattern"] = "index.html",
+            ["fileNamePattern"] = IndexTransformation.FileNamePattern,
             ["callbackAssembly"] = typeof(IndexTransformation).Assembly.FullName!,
             ["callbackClass"] = typeof(IndexTransformation).FullName!,
             ["callbackMethod"] = nameof(IndexTransformation.Transform),

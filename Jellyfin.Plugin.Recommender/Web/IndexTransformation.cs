@@ -7,6 +7,14 @@ namespace Jellyfin.Plugin.Recommender.Web;
 /// </summary>
 public static class IndexTransformation
 {
+    /// <summary>
+    /// The File Transformation key. File Transformation groups transformations by this exact string and runs only one
+    /// group per file (exact name first, else the first matching regex), so it must be the same "index.html" other
+    /// plugins use. As a regex it also matches JS chunks like "session-login-index-html.*.chunk.js", which is why
+    /// <see cref="Transform"/> leaves anything without &lt;/body&gt; untouched.
+    /// </summary>
+    public const string FileNamePattern = "index.html";
+
     /// <summary>The marker that makes the injection idempotent.</summary>
     public const string Marker = "Recommender/ClientScript";
 
@@ -28,6 +36,6 @@ public static class IndexTransformation
         var version = typeof(IndexTransformation).Assembly.GetName().Version?.ToString() ?? "0";
         var tag = $"<script defer src=\"../{Marker}?v={version}\"></script>";
         var at = html.LastIndexOf("</body>", StringComparison.OrdinalIgnoreCase);
-        return at < 0 ? html + tag : html.Insert(at, tag);
+        return at < 0 ? html : html.Insert(at, tag); // not an HTML page: never touch it
     }
 }
