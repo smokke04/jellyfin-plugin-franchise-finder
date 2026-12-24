@@ -1,7 +1,7 @@
 ---
 name: "Franchise Finder"
 guid: "7374b55f-1b3f-4ce6-9161-ae73716f1a7b"
-version: "0.1.11.0"
+version: "0.1.13.0"
 targetAbi: "12.4.0.0"
 framework: "net10.0"
 overview: "Franchise-aware recommendations from titles already in your library"
@@ -14,4 +14,4 @@ owner: "smokke04"
 artifacts:
 - "Jellyfin.Plugin.Recommender.dll"
 changelog: >
-  Renamed to Franchise Finder, with its own picture.
+  Optional per-title metadata language rules (off by default).

@@ -45,4 +45,25 @@ public class PluginConfiguration : BasePluginConfiguration
     /// Gets or sets the franchise overrides as JSON (same format as overrides.json; edited on the settings page).
     /// </summary>
     public string OverridesJson { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the metadata language rules (per-item Hungarian metadata) are available.
+    /// Not on the settings page: set it in the plugin's XML configuration to show that section and the scheduled task.
+    /// </summary>
+    public bool MetadataLanguageUnlocked { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the nightly metadata language task changes items (off: it only reports).
+    /// </summary>
+    public bool MetadataLanguageApply { get; set; }
+
+    /// <summary>
+    /// Gets or sets the metadata language rules as JSON (see <see cref="MetadataLanguage.MetadataLanguageRules"/>).
+    /// </summary>
+    public string MetadataLanguageRulesJson { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Gets or sets the most items one run may change; a run that would change more changes nothing.
+    /// </summary>
+    public int MetadataLanguageMaxChanges { get; set; } = 30;
 }

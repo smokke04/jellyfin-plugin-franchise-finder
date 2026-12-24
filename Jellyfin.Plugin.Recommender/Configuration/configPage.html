@@ -40,6 +40,28 @@
                     <h3>"Next in your franchises" on the home screen</h3>
                     <div class="fieldDescription">Off by default; each user can also switch it in their own Settings → Home.</div>
                     <div id="NextUpUsers"></div>
+                    <div id="MetadataLanguageSection" hidden>
+                        <h3>Metadata language rules</h3>
+                        <div class="fieldDescription">Titles matching these rules get their own metadata language (for example Hungarian) while the library stays English. Runs nightly as "Apply metadata language rules".</div>
+                        <div class="checkboxContainer checkboxContainer-withDescription">
+                            <label class="emby-checkbox-label">
+                                <input id="MetadataLanguageApply" type="checkbox" is="emby-checkbox" />
+                                <span>Change matching items</span>
+                            </label>
+                            <div class="fieldDescription checkboxFieldDescription">Off: the task only reports what it would change.</div>
+                        </div>
+                        <div class="inputContainer">
+                            <label class="inputLabel inputLabelUnfocused" for="MetadataLanguageMaxChanges">Most items one run may change</label>
+                            <input id="MetadataLanguageMaxChanges" type="number" min="1" is="emby-input" />
+                        </div>
+                        <div class="inputContainer">
+                            <label class="inputLabel inputLabelUnfocused" for="MetadataLanguageRulesJson">Rules (JSON)</label>
+                            <textarea id="MetadataLanguageRulesJson" is="emby-textarea" rows="10" style="font-family:monospace" spellcheck="false"></textarea>
+                            <div class="fieldDescription">{"language": "hu", "country": "HU", "languages": ["hu"], "lock_fields": ["Genres"], "people": {"18841": "Bud Spencer"}, "include": {"movie:7229": "note"}, "exclude": {}}. Keys: movie:&lt;tmdb id&gt;, tv:&lt;tmdb id&gt; or name:&lt;exact title&gt;.</div>
+                        </div>
+                        <h4>Last run</h4>
+                        <pre id="MetadataLanguageReport" style="white-space:pre-wrap;font-size:0.85em"></pre>
+                    </div>
                     <div>
                         <button is="emby-button" type="submit" class="raised button-submit block emby-button">
                             <span>Save</span>
@@ -60,6 +82,16 @@
                         document.querySelector('#PlaylistName').value = config.PlaylistName || '';
                         document.querySelector('#OverridesJson').value = config.OverridesJson || '';
                         document.querySelector('#OverrideSimilarItems').checked = config.OverrideSimilarItems !== false;
+                        var mlUnlocked = config.MetadataLanguageUnlocked === true;
+                        document.querySelector('#MetadataLanguageSection').hidden = !mlUnlocked;
+                        if (mlUnlocked) {
+                            document.querySelector('#MetadataLanguageApply').checked = config.MetadataLanguageApply === true;
+                            document.querySelector('#MetadataLanguageMaxChanges').value = config.MetadataLanguageMaxChanges || 30;
+                            document.querySelector('#MetadataLanguageRulesJson').value = config.MetadataLanguageRulesJson || '';
+                            ApiClient.ajax({ type: 'GET', url: ApiClient.getUrl('Recommender/MetadataLanguage/Report'), dataType: 'text' }).then(function (text) {
+                                document.querySelector('#MetadataLanguageReport').textContent = text;
+                            }, function () { });
+                        }
                         var norm = function (id) { return String(id).replace(/-/g, '').toLowerCase(); };
                         var enabled = (config.NextUpEnabledUserIds || []).map(norm);
                         ApiClient.getUsers().then(function (users) {
@@ -86,6 +118,15 @@
                         }
                         config.OverridesJson = overrides;
                         config.OverrideSimilarItems = document.querySelector('#OverrideSimilarItems').checked;
+                        if (config.MetadataLanguageUnlocked === true) {
+                            var mlRules = document.querySelector('#MetadataLanguageRulesJson').value.trim();
+                            if (mlRules) {
+                                try { JSON.parse(mlRules); } catch (err) { Dashboard.hideLoadingMsg(); Dashboard.alert('Metadata language rules are not valid JSON: ' + err.message); return; }
+                            }
+                            config.MetadataLanguageRulesJson = mlRules;
+                            config.MetadataLanguageApply = document.querySelector('#MetadataLanguageApply').checked;
+                            config.MetadataLanguageMaxChanges = parseInt(document.querySelector('#MetadataLanguageMaxChanges').value, 10) || 30;
+                        }
                         config.NextUpEnabledUserIds = Array.prototype.filter.call(document.querySelectorAll('.nextUpUser'), function (c) { return c.checked; })
                             .map(function (c) { return c.getAttribute('data-id'); });
                         ApiClient.updatePluginConfiguration(RecommenderConfig.pluginUniqueId, config).then(function (result) {

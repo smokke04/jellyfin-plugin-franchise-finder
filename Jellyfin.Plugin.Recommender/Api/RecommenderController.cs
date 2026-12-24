@@ -198,6 +198,24 @@ public class RecommenderController : ControllerBase
     }
 
     /// <summary>
+    /// Gets the last report of the metadata language task (administrators only; 404 unless unlocked).
+    /// </summary>
+    /// <returns>The report as plain text.</returns>
+    [HttpGet("MetadataLanguage/Report")]
+    [Authorize(Policy = "RequiresElevation")]
+    [Produces("text/plain")]
+    public ActionResult GetMetadataLanguageReport()
+    {
+        if (Plugin.Instance?.Configuration.MetadataLanguageUnlocked != true)
+        {
+            return NotFound();
+        }
+
+        var path = Tasks.MetadataLanguageTask.ReportPath;
+        return Content(System.IO.File.Exists(path) ? System.IO.File.ReadAllText(path) : "The task has not run yet.", "text/plain");
+    }
+
+    /// <summary>
     /// Gets the jellyfin-web script that renders the rows (injected into index.html through File Transformation).
     /// </summary>
     /// <returns>The script.</returns>

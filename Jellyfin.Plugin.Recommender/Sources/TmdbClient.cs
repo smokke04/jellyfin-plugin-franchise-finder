@@ -8,6 +8,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Jellyfin.Plugin.Recommender.Cache;
+using Jellyfin.Plugin.Recommender.MetadataLanguage;
 using MediaBrowser.Common.Net;
 
 namespace Jellyfin.Plugin.Recommender.Sources;
@@ -67,6 +68,31 @@ public sealed class TmdbClient
             VoteAverage = r.TryGetProperty("vote_average", out var va) && va.ValueKind == JsonValueKind.Number ? va.GetDouble() : 0,
             VoteCount = r.TryGetProperty("vote_count", out var vc) && vc.ValueKind == JsonValueKind.Number ? vc.GetInt32() : 0,
         };
+    }
+
+    /// <summary>
+    /// Fetches a title's original language and, for movies, its cast.
+    /// </summary>
+    /// <param name="key">"movie:&lt;id&gt;" or "tv:&lt;id&gt;".</param>
+    /// <param name="apiKey">The TMDB v3 API key.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The origin, or null when TMDB doesn't know the title.</returns>
+    public async Task<TitleOrigin?> GetOriginAsync(string key, string apiKey, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(key);
+        var movie = key.StartsWith("movie:", StringComparison.Ordinal);
+        var id = key[(key.IndexOf(':', StringComparison.Ordinal) + 1)..];
+        using var doc = await GetAsync(movie ? $"/movie/{id}?append_to_response=credits" : $"/tv/{id}", apiKey, cancellationToken).ConfigureAwait(false);
+        if (doc is null)
+        {
+            return null;
+        }
+
+        var r = doc.RootElement;
+        var cast = movie && r.TryGetProperty("credits", out var credits)
+            ? Array(credits, "cast").Where(c => c.TryGetProperty("id", out var i) && i.ValueKind == JsonValueKind.Number).Select(c => c.GetProperty("id").GetInt32()).ToList()
+            : [];
+        return new TitleOrigin(Str(r, "original_language"), cast);
     }
 
     /// <summary>
